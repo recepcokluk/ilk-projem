@@ -1,0 +1,3 @@
+Merhaba GitHub!
+
+Bu dosyayı ilk-projem adlı depoma dosya yüklemeyi öğrenmek için ekledim.
