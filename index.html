@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#d3dad4">
-<title>Hesap · Hesap Makinesi</title>
+<title>Hesap HM-02 · Bilimsel Hesap Makinesi</title>
 <style>
   * { box-sizing: border-box; }
   :root {
     --ink: #253732;
     --face: #f2efe6;
     --gap: clamp(9px, 1.6svh, 14px);
-    --pad: clamp(16px, 3.25svh, 28px);
-    --width: min(410px, 100vw - 28px, 54svh + 32px);
-    --key: clamp(44px, min(9svh, 16.8vw), 73px);
+    --pad: clamp(14px, 3svh, 28px);
+    --width: min(712px, 100vw - 34px, max(580px, 89svh));
+    --key: clamp(44px, 7.6svh, 66px);
+    --small-key: clamp(35px, 5.2svh, 44px);
     font-family: "Segoe UI", system-ui, sans-serif;
     color: var(--ink);
     color-scheme: light;
@@ -58,7 +59,7 @@
   }
   .head, .brand, .model, .tools, .utility, .status, .bar { display:flex; align-items:center; }
   .head, .tools, .bar { justify-content:space-between; }
-  .head { margin: 0 3px clamp(13px, 2.4svh, 21px); }
+  .head { margin: 0 3px clamp(9px, 1.8svh, 17px); }
   .brand { gap: 9px; }
   h1 {
     margin: 0;
@@ -101,6 +102,9 @@
     height: 20px;
     margin-bottom: clamp(3px, 1svh, 9px);
   }
+  .indicator { font: bold 13px/1 Consolas, monospace; letter-spacing:.04em; }
+  #memory:empty { display:none; }
+  #memory { font-variant-numeric:tabular-nums; white-space:nowrap; }
   .modes {
     display:flex;
     gap: 6px;
@@ -119,7 +123,7 @@
   }
   .reading {
     position:relative;
-    height: clamp(41px, min(8.5svh,16.5vw), 70px);
+    height: clamp(41px, min(8.8svh,16vw), 75px);
     display: grid;
     align-items: center;
     justify-items: end;
@@ -132,7 +136,7 @@
     letter-spacing: -.035em;
   }
   #value.segmented { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
-  .tools { margin: clamp(4px, 1.3svh, 11px) 1px clamp(6px,1.55svh,14px); }
+  .tools { margin: clamp(4px, .7svh, 7px) 1px clamp(5px,.85svh,9px); }
   .utility {
     gap: 7px;
     padding: 0 5px;
@@ -149,6 +153,67 @@
     height: 14px;
     background: repeating-linear-gradient(90deg,#b4b4a9 0px,#cbcabe 2px,#fff 3px,transparent 3px 6px);
     mask-image: linear-gradient(transparent 0,#000 13% 87%,transparent);
+  }
+  #theme {
+    border-radius: 50%;
+    background: #31473e0c;
+    box-shadow: inset 0 1px 2px #30392936, 0 1px 0 #fff;
+    width: clamp(34px, 4.7svh, 40px);
+    height: clamp(34px, 4.7svh, 40px);
+  }
+  #theme:hover { filter: brightness(1.3); }
+  #theme:active { transform: translateY(1px); }
+  #theme .sun, #scienceToggle, .memkeys .quick { display: none; }
+  #keypad {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
+    gap: clamp(24px, 4svh, 38px);
+  }
+  #science, #basic { display:grid; gap: calc(var(--gap) + 2px); position:relative; }
+  #science::after {
+    content: "";
+    position:absolute;
+    width:1px;
+    right: clamp(-19px, -2svh, -12px);
+    inset-block:0;
+    background: #26382921;
+    box-shadow:1px 0 0 #ffffffa6;
+  }
+  .memkeys, .selector {
+    display: grid;
+    height: var(--small-key);
+    margin-inline:1px;
+  }
+  .selector {
+    padding: 4px;
+    border-radius: 12px;
+    background: #dcded5;
+    box-shadow: inset 0 2px 3px #36402840, 0 1px 0 #fff;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  .selector button {
+    font-size:13px;
+    font-weight:700;
+    border-radius:9px;
+    letter-spacing: .06em;
+    color: #47564f;
+  }
+  .selector [aria-pressed="true"] {
+    color: white;
+    background: linear-gradient(#405b54, #2d4740);
+    box-shadow: 0 1px 2px #1029218a;
+  }
+  .memkeys { grid-template-columns: repeat(4, minmax(0, 1fr)); gap:var(--gap); }
+  .memkeys .key {
+    --top:#e2e6db;
+    --bottom:#d8ddd0;
+    --edge:#acb2a5;
+    border-radius: 11px;
+    font-size: clamp(14px,2svh,17px);
+    font-weight:700;
+    letter-spacing:.015em;
+    color:#334c43;
   }
   .keys {
     display:grid;
@@ -174,6 +239,21 @@
     --top:#e2e5dc;
     --bottom:#d9dfd4;
     --edge:#a9afa4;
+  }
+  .keys.scientific { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  .scientific .key {
+    --top:#eef0e8;
+    --bottom:#e2e6dc;
+    --edge:#adb5a7;
+    font-size: clamp(18px,2.7svh,23px);
+    font-weight:600;
+    color:#2e473e;
+  }
+  .scientific [data-key="sqrt"], .memkeys .quick, .scientific .pending {
+    --top:#d2e3d8;
+    --bottom:#bcd4c9;
+    --edge:#89a394;
+    color:#1f493b;
   }
   .key[data-key="C"] { color:#ab391c; font-weight:750; font-size:clamp(18px, 2.85svh, 23px); }
   .key[data-key="%"] { font-size:clamp(20px, 3.15svh, 26px); }
@@ -203,7 +283,7 @@
   dialog {
     color:var(--ink);
     background:var(--face);
-    width:var(--width);
+    width:min(410px, var(--width));
     max-width:calc(100vw - 32px);
     max-height:80svh;
     border:none;
@@ -229,31 +309,138 @@
   .entry small { display:block; color:#58665f; font-size:15px; margin-bottom:3px; }
   .entry strong { font-size:22px; }
   .empty { color:#526259; text-align:center; margin: 24px 0 38px; }
+  @media (max-width:659px) {
+    :root {
+      --width:min(416px, 100vw - 24px, 54svh + 32px);
+      --key:clamp(44px, min(7.7svh, 16.5vw), 68px);
+    }
+    .head { margin-inline: 1px; }
+    .model { gap: 9px; }
+    .solar { width: min(18vw, 75px); }
+    .brand { gap:5px; }
+    .mark { width:23px; }
+    #keypad { grid-template-columns: minmax(0, 1fr); }
+    #science, #science::after, .grille, .modes, #keypad.expanded #basic { display:none; }
+    #keypad.expanded #science, .memkeys .quick { display:grid; }
+    .memkeys { grid-template-columns: repeat(5, minmax(0, 1fr)); gap:calc(var(--gap) - 2px); }
+    .memkeys .quick { font-size:18px; }
+    #scienceToggle { display:flex; font-weight:700; }
+    #scienceToggle[aria-expanded="true"] { color:#ad3d15; }
+    .utility { padding-inline:3px; font-size:13px; gap:5px; }
+    .tools { position:relative; }
+    .status { gap:6px; }
+    .indicator { font-size:11px; }
+  }
+  @media (max-width:365px) {
+    .model { gap:7px; }
+    .model span { display:none; }
+    .utility { gap:4px; font-size:12px; }
+    .utility svg { width:16px; }
+    .tools .utility { padding-inline:2px; }
+    #copy.feedback svg { display:none; }
+  }
   @media (max-height:640px) {
+    body { padding:12px 0 23px; }
     .case { border-radius:26px; }
-    .tools { margin:5px 0 7px; }
-    .head { margin-bottom:12px; }
-    .screen { padding-block:8px; }
+    .tools { margin:4px 0 5px; }
+    .head { margin-bottom:9px; }
+    .screen { padding-block:7px; }
+  }
+  :root[data-theme="dark"] {
+    --face:#2a3538;
+    --ink:#f1f1e9;
+    color-scheme:dark;
+  }
+  [data-theme="dark"] body {
+    background:radial-gradient(ellipse at 35% 15%, #324447, transparent 78%),
+      linear-gradient(135deg, #182327, #10171b);
+  }
+  [data-theme="dark"] .case {
+    background:linear-gradient(135deg,#404d51,#2a3539 65%,#263136);
+    box-shadow: inset 1px 2px 2px #819192, inset -2px -2px 3px #162324,
+      0 2px 0 #0a1215, 0 8px 0 #192226, 0 10px 0 #080f12,
+      0 15px 12px #0005, 10px 28px 40px #0005, 20px 47px 75px -17px #040b0e99;
+  }
+  [data-theme="dark"] .model span, [data-theme="dark"] .utility,
+  [data-theme="dark"] .entry small, [data-theme="dark"] .empty { color:#d6e1dd; }
+  [data-theme="dark"] .solar { border-color:#141b1c; box-shadow:0 1px 0 #627174; }
+  [data-theme="dark"] #theme { background:#243034; box-shadow:0 1px 0 #617174, inset 0 1px 2px #1119; }
+  [data-theme="dark"] .moon { display:none; }
+  [data-theme="dark"] #theme .sun { display:block; color:#ffbd75; }
+  [data-theme="dark"] .frame {
+    background:linear-gradient(140deg,#111c1e,#0b1214);
+    box-shadow: 0 1px 2px 1px #5a6768,0 -1px 1px 1px #1118;
+  }
+  [data-theme="dark"] .screen {
+    color:#ccf5cc;
+    background:linear-gradient(155deg,#233e37,#192f2a);
+    box-shadow:inset 1px 3px 10px #0b1816,0 1px 0 #44584d;
+  }
+  [data-theme="dark"] #digits { filter:drop-shadow(0 0 3px #9bffac38); }
+  [data-theme="dark"] .grille {
+    background:repeating-linear-gradient(90deg,#0f1d22 0,#1b292c 2px,#5b6b6b 3px,transparent 3px 6px);
+  }
+  [data-theme="dark"] #science::after { background:#121e22; box-shadow:1px 0 0 #ffffff1c; }
+  [data-theme="dark"] .selector { background:#192326; box-shadow:inset 0 2px 4px #101416,0 1px 0 #5b6b70; }
+  [data-theme="dark"] .selector button { color:#b5c6c4; }
+  [data-theme="dark"] .selector [aria-pressed="true"] {
+    background:linear-gradient(#a8cec3,#8db5aa);
+    color:#19332c;
+  }
+  [data-theme="dark"] .key {
+    --top:#526167;
+    --bottom:#414f55;
+    --edge:#212b2e;
+    color:#fffef6;
+    box-shadow:0 0 0 1px #182125,inset 0 2px 1px #ffffff20,
+      0 4px 0 var(--edge),0 5px 1px #0e171b,0 6px 6px #10181b82;
+  }
+  [data-theme="dark"] .key.fn, [data-theme="dark"] .memkeys .key,
+  [data-theme="dark"] .scientific .key { --top:#38484d; --bottom:#2c3b41; color:#d2e5e0; }
+  [data-theme="dark"] .key[data-key="C"], [data-theme="dark"] #scienceToggle[aria-expanded="true"] { color:#ff9b67; }
+  [data-theme="dark"] .key[data-key="sqrt"], [data-theme="dark"] .op {
+    --top:#abd2c6; --bottom:#89b4a9; --edge:#52776e; color:#142e26;
+  }
+  [data-theme="dark"] .key.eq, [data-theme="dark"] .key.pending {
+    --top:#ff985c; --bottom:#ff7538; --edge:#a63b13; color:#202b2e;
+  }
+  [data-theme="dark"] .key:active, [data-theme="dark"] .key.held { box-shadow:inset 0 2px 4px #1117; }
+  [data-theme="dark"] .entry { border-color:#536569; }
+  [data-theme="dark"] .utility:hover, [data-theme="dark"] .entry:hover,
+  [data-theme="dark"] .icon:hover { background-color:#fff1; }
+  [data-theme="dark"] button:focus-visible { outline-color:#a2d8f1; }
+  @media (forced-colors:active) {
+    .key, .selector button { border:1px solid ButtonText; }
+    .selector [aria-pressed="true"] { outline: 2px solid Highlight; }
   }
   @media (prefers-reduced-motion:reduce) { .key { transition:none; } }
 </style>
 </head>
 <body>
-<main class="case" aria-label="Hesap makinesi">
+<main class="case" aria-label="Bilimsel hesap makinesi">
   <header class="head">
     <div class="brand">
       <svg class="mark" viewBox="0 0 32 26" aria-hidden="true">
         <path fill="#f4672f" d="M0 24 9 2h6L6 24z"/>
-        <path fill="#314b43" d="M8.5 24l9-22h6l-9 22zm8.5 0 9-22h6l-9 22z"/>
+        <path fill="currentColor" d="M8.5 24l9-22h6l-9 22zm8.5 0 9-22h6l-9 22z"/>
       </svg>
       <h1>Hesap</h1>
     </div>
-    <div class="model" aria-hidden="true"><span>HM-01</span><div class="solar"></div></div>
+    <div class="model">
+      <span>HM-02</span>
+      <div class="solar" aria-hidden="true"></div>
+      <button id="theme" class="icon" aria-label="Gece modu" aria-pressed="false" title="Gece modunu aç">
+        <svg class="moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 13.2A9 9 0 0 1 10.8 3 9 9 0 1 0 21 13.2Z"/></svg>
+        <svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </div>
   </header>
   <div class="frame">
     <div class="screen">
       <div class="status">
-        <div class="modes" aria-hidden="true"><span>+</span><span>−</span><span>×</span><span>÷</span></div>
+        <span class="indicator" id="angle" title="Açı birimi">DEG</span>
+        <span class="indicator" id="memory" aria-live="polite"></span>
+        <div class="modes" aria-hidden="true"><span>+</span><span>−</span><span>×</span><span>÷</span><span>^</span></div>
         <div id="expression"></div>
       </div>
       <div class="reading">
@@ -268,44 +455,82 @@
       Geçmiş
     </button>
     <div class="grille" aria-hidden="true"></div>
+    <button id="scienceToggle" class="utility" aria-controls="science" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" fill="none" stroke-width="2.1" aria-hidden="true"><path d="M3 20q4 1 5-4l2-10q1-4 5-3M6 10h7m1 4 6 6m0-6-6 6"/></svg>
+      <span>Bilimsel</span>
+    </button>
     <button class="utility" id="copy" title="Sonucu kopyala">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg>
       <span aria-live="polite">Kopyala</span>
     </button>
   </div>
-  <div class="keys" role="group" aria-label="Tuş takımı">
-    <button class="key fn" data-key="C" aria-label="Temizle" title="Temizle (Esc)">AC</button>
-    <button class="key fn" data-key="back" aria-label="Son rakamı sil" title="Son rakamı sil (Backspace)">
-      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 14 10 5h13a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H10Z"/><path d="m13 11 6 6m0-6-6 6"/></svg>
-    </button>
-    <button class="key fn" data-key="%" aria-label="Yüzde">%</button>
-    <button class="key op" data-key="/" aria-label="Böl">
-      <svg viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="M4 12.6h20v2.8H4z"/><circle cx="14" cy="6.7" r="2.2"/><circle cx="14" cy="21.3" r="2.2"/></svg>
-    </button>
-    <button class="key" data-key="7">7</button>
-    <button class="key" data-key="8">8</button>
-    <button class="key" data-key="9">9</button>
-    <button class="key op" data-key="*" aria-label="Çarp">
-      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m6.5 6.5 15 15m0-15-15 15"/></svg>
-    </button>
-    <button class="key" data-key="4">4</button>
-    <button class="key" data-key="5">5</button>
-    <button class="key" data-key="6">6</button>
-    <button class="key op" data-key="-" aria-label="Çıkar">
-      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 14h20"/></svg>
-    </button>
-    <button class="key" data-key="1">1</button>
-    <button class="key" data-key="2">2</button>
-    <button class="key" data-key="3">3</button>
-    <button class="key op" data-key="+" aria-label="Topla">
-      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 14h20M14 4v20"/></svg>
-    </button>
-    <button class="key" data-key="neg" aria-label="İşareti değiştir" title="İşareti değiştir (F9)">±</button>
-    <button class="key" data-key="0">0</button>
-    <button class="key" data-key="." aria-label="Ondalık virgül">,</button>
-    <button class="key eq" data-key="=" aria-label="Eşittir" title="Hesapla (Enter)">
-      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 10h20M4 18h20"/></svg>
-    </button>
+  <div id="keypad">
+    <div id="science" role="group" aria-label="Bilimsel işlemler">
+      <div class="selector" role="group" aria-label="Açı birimi">
+        <button data-key="DEG" title="Derece" aria-label="Derece" aria-pressed="true">DEG</button>
+        <button data-key="RAD" title="Radyan" aria-label="Radyan" aria-pressed="false">RAD</button>
+      </div>
+      <div class="keys scientific">
+        <button class="key" data-key="sqrt" title="Karekök" aria-label="Karekök">√x</button>
+        <button class="key" data-key="square" title="Karesi" aria-label="Karesi">x²</button>
+        <button class="key" data-key="^" title="Üs al (x, ardından üs ve eşittir)" aria-label="Üs al">xʸ</button>
+        <button class="key" data-key="sin" title="Sinüs">sin</button>
+        <button class="key" data-key="cos" title="Kosinüs">cos</button>
+        <button class="key" data-key="tan" title="Tanjant">tan</button>
+        <button class="key" data-key="log" title="10 tabanında logaritma">log</button>
+        <button class="key" data-key="ln" title="Doğal logaritma">ln</button>
+        <button class="key" data-key="inv" title="Çarpmaya göre tersi">1/x</button>
+        <button class="key" data-key="pow10" title="10’un kuvveti">10ˣ</button>
+        <button class="key" data-key="exp" title="e sayısının kuvveti">eˣ</button>
+        <button class="key" data-key="fact" title="Faktöriyel" aria-label="Faktöriyel">x!</button>
+        <button class="key" data-key="pi" title="Pi sayısı" aria-label="Pi sayısı">π</button>
+        <button class="key" data-key="e" title="Euler sayısı">e</button>
+        <button class="key" data-key="cbrt" title="Küpkök" aria-label="Küpkök">∛x</button>
+      </div>
+    </div>
+    <div id="basic" role="group" aria-label="Temel işlemler">
+      <div class="memkeys" role="group" aria-label="Hafıza ve kısayollar">
+        <button class="key" data-key="MC" title="Hafızayı temizle" aria-label="Hafızayı temizle">MC</button>
+        <button class="key" data-key="MR" title="Hafızadaki sayıyı getir" aria-label="Hafızadaki sayıyı getir">MR</button>
+        <button class="key" data-key="M-" title="Hafızadan çıkar" aria-label="Hafızadan çıkar">M−</button>
+        <button class="key" data-key="M+" title="Hafızaya ekle" aria-label="Hafızaya ekle">M+</button>
+        <button class="key quick" data-key="sqrt" title="Karekök" aria-label="Karekök">√x</button>
+      </div>
+      <div class="keys" role="group" aria-label="Tuş takımı">
+        <button class="key fn" data-key="C" aria-label="Temizle" title="Temizle (Esc)">AC</button>
+        <button class="key fn" data-key="back" aria-label="Son rakamı sil" title="Son rakamı sil (Backspace)">
+          <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 14 10 5h13a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H10Z"/><path d="m13 11 6 6m0-6-6 6"/></svg>
+        </button>
+        <button class="key fn" data-key="%" aria-label="Yüzde">%</button>
+        <button class="key op" data-key="/" aria-label="Böl">
+          <svg viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="M4 12.6h20v2.8H4z"/><circle cx="14" cy="6.7" r="2.2"/><circle cx="14" cy="21.3" r="2.2"/></svg>
+        </button>
+        <button class="key" data-key="7">7</button>
+        <button class="key" data-key="8">8</button>
+        <button class="key" data-key="9">9</button>
+        <button class="key op" data-key="*" aria-label="Çarp">
+          <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m6.5 6.5 15 15m0-15-15 15"/></svg>
+        </button>
+        <button class="key" data-key="4">4</button>
+        <button class="key" data-key="5">5</button>
+        <button class="key" data-key="6">6</button>
+        <button class="key op" data-key="-" aria-label="Çıkar">
+          <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 14h20"/></svg>
+        </button>
+        <button class="key" data-key="1">1</button>
+        <button class="key" data-key="2">2</button>
+        <button class="key" data-key="3">3</button>
+        <button class="key op" data-key="+" aria-label="Topla">
+          <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 14h20M14 4v20"/></svg>
+        </button>
+        <button class="key" data-key="neg" aria-label="İşareti değiştir" title="İşareti değiştir (F9)">±</button>
+        <button class="key" data-key="0">0</button>
+        <button class="key" data-key="." aria-label="Ondalık virgül">,</button>
+        <button class="key eq" data-key="=" aria-label="Eşittir" title="Hesapla (Enter)">
+          <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 10h20M4 18h20"/></svg>
+        </button>
+      </div>
+    </div>
   </div>
 </main>
 <dialog id="log" aria-labelledby="logTitle">
@@ -323,7 +548,43 @@
 <script>
 'use strict';
 // Hesaplama ve sayı biçimlendirme
-const symbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+const symbols = { '+': '+', '-': '−', '*': '×', '/': '÷', '^': '^' };
+const functions = {
+  sqrt:  { name: '√', run: Math.sqrt },
+  cbrt:  { name: '∛', run: Math.cbrt },
+  square:{ name: 'x²', run: x => x * x },
+  inv:   { name: '1 ÷ ', run: x => 1 / x },
+  log:   { name: 'log', run: Math.log10 },
+  ln:    { name: 'ln', run: Math.log },
+  exp:   { name: 'e^', run: Math.exp },
+  pow10: { name: '10^', run: x => 10 ** x },
+  fact:  { name: 'x!', run: factorial },
+  sin:   { name: 'sin', run: Math.sin, trig: true },
+  cos:   { name: 'cos', run: Math.cos, trig: true },
+  tan:   { name: 'tan', run: Math.tan, trig: true }
+};
+
+function factorial(n) {
+  let product = 1;
+  for (let k = 2; k <= n; k++) product *= k;
+  return product;
+}
+
+// Tam çeyrek dönüşlerde kayan nokta kalıntılarını ve tan(90°) hatasını önle.
+function trigValue(key, x, angle) {
+  const degrees = angle === 'DEG';
+  const quarter = degrees ? (x % 360) / 90 : x / (Math.PI / 2);
+  const nearest = Math.round(quarter);
+  const exact = degrees ? quarter === nearest
+    : quarter === 0 || (nearest !== 0 && Math.abs(quarter - nearest) < 1e-13);
+  if (exact && Number.isSafeInteger(nearest)) {
+    const quadrant = (nearest % 4 + 4) % 4;
+    if (key === 'sin') return [0, 1, 0, -1][quadrant];
+    if (key === 'cos') return [1, 0, -1, 0][quadrant];
+    return quadrant % 2 ? NaN : 0;
+  }
+  return functions[key].run(degrees ? (x % 360) * Math.PI / 180 : x);
+}
 // Ara işlemlerde ekranda görünenden daha fazla basamak tut.
 function round(n) {
   const shown = Number(n.toPrecision(12));
@@ -348,6 +609,8 @@ const label = n => format(numberText(n));
 class Calculator {
   constructor() {
     this.history = [];
+    this.angle = 'DEG';
+    this.memory = null;
     this.clear();
   }
 
@@ -357,7 +620,7 @@ class Calculator {
     this.left = null;
     this.op = null;
     this.repeat = null;
-    this.percentText = '';
+    this.operandText = '';
     this.expression = '';
   }
 
@@ -389,7 +652,7 @@ class Calculator {
     if (this.phase !== 'typing') {
       this.raw = '0';
       this.phase = 'typing';
-      this.percentText = '';
+      this.operandText = '';
       this.expression = this.op ? label(this.left) + ' ' + symbols[this.op] : '';
     }
     if (key === '.') {
@@ -399,66 +662,118 @@ class Calculator {
     }
   }
 
+  // Bir işlev ikinci sayıya uygulanmışsa bekleyen işlemi koru.
+  setValue(n, description, record = false) {
+    if (!Number.isFinite(n)) return this.fail('Sayı çok büyük');
+    this.raw = String(n);
+    this.repeat = null;
+    if (this.op) {
+      this.phase = 'operand';
+      this.operandText = description;
+      this.expression = label(this.left) + ' ' + symbols[this.op] + ' ' + description;
+    } else {
+      this.phase = 'result';
+      this.operandText = '';
+      this.expression = description + (record ? ' =' : '');
+      if (record) this.remember(this.expression, this.raw);
+    }
+  }
+
+  scientific(key) {
+    const x = Number(this.raw);
+    const fn = functions[key];
+    if (key === 'sqrt' && x < 0) return this.fail('Negatif sayının karekökü alınamaz');
+    if ((key === 'log' || key === 'ln') && x <= 0) return this.fail('Pozitif bir sayı gir');
+    if (key === 'inv' && x === 0) return this.fail('Sıfıra bölünemez');
+    if (key === 'fact' && (!Number.isInteger(x) || x < 0 || x > 170)) {
+      return this.fail('0 ile 170 arasında tam sayı gir');
+    }
+    const value = fn.trig ? trigValue(key, x, this.angle) : fn.run(x);
+    if (Number.isNaN(value)) return this.fail('Bu açıda tanımsız');
+    const unit = fn.trig ? (this.angle === 'DEG' ? '°' : ' rad') : '';
+    const num = x === Math.PI ? 'π' : x === Math.E ? 'e' : label(x);
+    const term = x < 0 ? '(' + num + ')' : num;
+    const formula = key === 'square' ? term + '²' : key === 'fact' ? num + '!'
+      : fn.name + '(' + num + unit + ')';
+    this.setValue(round(value), formula, true);
+  }
+
+  useMemory(key) {
+    if (key === 'MC') {
+      this.memory = null;
+    } else if (key === 'MR') {
+      const stored = this.memory ?? 0;
+      this.setValue(stored, label(stored));
+    } else if (this.phase !== 'error') {
+      const n = Number(this.raw);
+      const sum = round((this.memory ?? 0) + (key === 'M+' ? n : -n));
+      if (!Number.isFinite(sum)) return this.fail('Bellek sınırı aşıldı');
+      this.memory = sum;
+      if (this.phase === 'typing') this.phase = this.op ? 'operand' : 'result';
+    }
+  }
+
   percentage() {
     const value = Number(this.raw);
     const relative = this.op === '+' || this.op === '-';
     const result = round((relative ? this.left : 1) * (value / 100));
-    if (!Number.isFinite(result)) return this.fail('Sayı çok büyük');
-    this.percentText = label(value) + '%';
-    this.raw = String(result);
-    this.repeat = null;
-    if (this.op) {
-      this.phase = 'percent';
-      this.expression = label(this.left) + ' ' + symbols[this.op] + ' ' + this.percentText;
-    } else {
-      this.phase = 'result';
-      this.expression = this.percentText + ' =';
-      this.remember(this.expression, this.raw);
-      this.percentText = '';
-    }
+    this.setValue(result, label(value) + '%', true);
   }
 
   calculate() {
     const a = this.left, b = Number(this.raw), op = this.op;
-    if (op === '/' && b === 0) return this.fail('Sıfıra bölünemez');
+    if ((op === '/' && b === 0) || (op === '^' && a === 0 && b < 0)) {
+      return this.fail('Sıfıra bölünemez');
+    }
     let result;
     switch (op) {
       case '+': result = a + b; break;
       case '-': result = a - b; break;
       case '*': result = a * b; break;
       case '/': result = a / b; break;
+      case '^': result = a ** b; break;
     }
+    if (Number.isNaN(result)) return this.fail('Gerçek sayı sonucu yok');
     result = round(result);
     if (!Number.isFinite(result)) return this.fail('Sayı çok büyük');
-    this.expression = label(a) + ' ' + symbols[op] + ' ' + (this.percentText || label(b)) + ' =';
+    const first = op === '^' && a < 0 ? '(' + label(a) + ')' : label(a);
+    this.expression = first + ' ' + symbols[op] + ' ' + (this.operandText || label(b)) + ' =';
     this.repeat = { op, raw: this.raw };
     this.raw = String(result);
     this.remember(this.expression, this.raw);
     this.op = null;
     this.left = null;
-    this.percentText = '';
+    this.operandText = '';
     this.phase = 'result';
   }
 
   press(key) {
     if (key === 'C') return this.clear();
+    if (key === 'DEG' || key === 'RAD') {
+      this.angle = key;
+      return;
+    }
+    if (['MC', 'MR', 'M+', 'M-'].includes(key)) return this.useMemory(key);
+    if (key === 'pi') return this.setValue(Math.PI, 'π');
+    if (key === 'e') return this.setValue(Math.E, 'e');
     if (this.phase === 'error') {
       if (!/^[0-9.]$/.test(key) && key !== 'back') return;
       this.clear();
     }
     if (/^[0-9.]$/.test(key)) return this.input(key);
+    if (Object.hasOwn(functions, key)) return this.scientific(key);
     if (key === 'back') {
       if (this.phase !== 'typing') return;
       this.raw = this.raw.slice(0, -1);
       if (!this.raw || this.raw === '-') this.raw = '0';
-    } else if (key === 'neg') {
+    } else if (key === 'neg' || (key === '-' && this.phase === 'waiting' && this.op === '^')) {
       if (this.phase === 'waiting') this.input('0');
       this.raw = this.raw.startsWith('-') ? this.raw.slice(1) : '-' + this.raw;
-      this.percentText = '';
+      this.operandText = '';
       this.repeat = null;
       this.expression = this.op ? label(this.left) + ' ' + symbols[this.op] : '';
     } else if (key === '%') {
-      if (this.phase !== 'waiting' && this.phase !== 'percent') this.percentage();
+      if (this.phase !== 'waiting' && !this.operandText.endsWith('%')) this.percentage();
     } else if (Object.hasOwn(symbols, key)) {
       if (this.op && this.phase !== 'waiting') this.calculate();
       if (this.phase === 'error') return;
@@ -489,10 +804,35 @@ const find = selector => document.querySelector(selector);
 const output = find('#value');
 const digits = find('#digits');
 const expression = find('#expression');
-const keypad = find('.keys');
+const keypad = find('#keypad');
+const mobile = window.matchMedia('(max-width:659px)');
+const toggle = find('#scienceToggle');
+const theme = find('#theme');
 const log = find('#log');
 const copy = find('#copy');
-const keys = new Map(Array.from(keypad.children, key => [key.dataset.key, key]));
+const keys = new Map(Array.from(keypad.querySelectorAll('[data-key]'), key => [key.dataset.key, key]));
+
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  theme.setAttribute('aria-pressed', String(dark));
+  theme.title = dark ? 'Gündüz moduna geç' : 'Gece moduna geç';
+  find('meta[name="theme-color"]').content = dark ? '#182327' : '#d3dad4';
+}
+let savedTheme;
+try { savedTheme = localStorage.getItem('hesap-hm02-theme'); } catch {}
+setTheme(savedTheme === 'dark');
+theme.addEventListener('click', () => {
+  setTheme(document.documentElement.dataset.theme !== 'dark');
+  try { localStorage.setItem('hesap-hm02-theme', document.documentElement.dataset.theme); } catch {}
+});
+
+function showScience(visible) {
+  keypad.classList.toggle('expanded', visible);
+  toggle.setAttribute('aria-expanded', String(visible));
+  toggle.querySelector('span').textContent = visible ? 'Temel' : 'Bilimsel';
+}
+toggle.addEventListener('click', () => showScience(!keypad.classList.contains('expanded')));
+mobile.addEventListener('change', () => showScience(false));
 const lit = {
   0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg',
   5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g'
@@ -528,7 +868,8 @@ function drawValue(text) {
   }
   const places = text.replace(/[.,]/g, '').length;
   let x = 3;
-  const padded = text.padStart(text.length + Math.max(0, 8 - places), ' ');
+  const slots = mobile.matches ? 8 : 14;
+  const padded = text.padStart(text.length + Math.max(0, slots - places), ' ');
   for (const char of padded) {
     if (char === ',' || char === '.') {
       paint(char === ',' ? 'M0 54H6V59L1 65H-1L1 59H0Z' : 'M0 55H5V60H0Z',x - 5,1);
@@ -544,7 +885,18 @@ function drawValue(text) {
 
 function render() {
   drawValue(calc.display);
+  find('#angle').textContent = calc.angle;
+  for (const button of keypad.querySelectorAll('.selector button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.key === calc.angle));
+  }
+  const memory = find('#memory');
+  const hasMemory = calc.memory !== null;
+  const saved = hasMemory ? label(calc.memory) : '';
+  memory.textContent = hasMemory ? 'M' + (mobile.matches && calc.expression ? '' : ' ' + saved) : '';
+  memory.title = hasMemory ? 'Hafıza: ' + saved : '';
+  memory.setAttribute('aria-label', hasMemory ? memory.title : 'Hafıza boş');
   expression.textContent = calc.expression;
+  expression.title = calc.expression;
   expression.style.fontSize = '';
   if (expression.scrollWidth > expression.clientWidth) {
     expression.style.fontSize = Math.max(11, 15 * expression.clientWidth / expression.scrollWidth) + 'px';
@@ -553,7 +905,7 @@ function render() {
   for (const mode of document.querySelectorAll('.modes span')) {
     mode.classList.toggle('selected', mode.textContent === symbols[calc.op]);
   }
-  for (const button of keypad.querySelectorAll('.op')) {
+  for (const button of keypad.querySelectorAll('.op, [data-key="^"]')) {
     button.classList.toggle('pending', button.dataset.key === calc.op);
   }
   copy.disabled = calc.phase === 'error';
@@ -561,11 +913,12 @@ function render() {
 
 function press(key) {
   calc.press(key);
+  if (mobile.matches && key !== 'DEG' && key !== 'RAD') showScience(false);
   render();
 }
 
 keypad.addEventListener('click', event => {
-  const button = event.target.closest('button');
+  const button = event.target.closest('button[data-key]');
   if (!button) return;
   if (event.detail) button.blur();
   press(button.dataset.key);
@@ -573,10 +926,16 @@ keypad.addEventListener('click', event => {
 
 const mappings = {
   Enter: '=', Escape: 'C', Delete: 'C', Backspace: 'back', c:'C',
-  ',':'.', 'x':'*', 'X':'*', '×':'*', '÷':'/', '−':'-', F9:'neg'
+  ',':'.', 'x':'*', 'X':'*', '×':'*', '÷':'/', '−':'-', F9:'neg',
+  'r':'sqrt', 'p':'pi', '!':'fact', 's':'sin', 'l':'ln', 't':'tan'
 };
 document.addEventListener('keydown', event => {
   if (log.open || event.altKey || event.metaKey || event.ctrlKey || event.isComposing) return;
+  if (event.key === 'Escape' && keypad.classList.contains('expanded')) {
+    showScience(false);
+    toggle.focus();
+    return;
+  }
   if (event.key === 'Enter' && event.target instanceof HTMLButtonElement) return;
   const key = mappings[event.key] || event.key;
   const button = keys.get(key);
@@ -609,6 +968,7 @@ function showEntries() {
     row.append(formula, answer);
     row.addEventListener('click', () => {
       calc.recall(entry);
+      showScience(false);
       log.close();
       render();
     });
@@ -650,9 +1010,13 @@ copy.addEventListener('click', async () => {
     copy.focus({ preventScroll:true });
   }
   const feedback = copy.querySelector('span');
+  copy.classList.add('feedback');
   feedback.textContent = ok ? 'Kopyalandı' : 'Kopyalanamadı';
   clearTimeout(copyTimer);
-  copyTimer = setTimeout(() => { feedback.textContent = 'Kopyala'; }, 1600);
+  copyTimer = setTimeout(() => {
+    feedback.textContent = 'Kopyala';
+    copy.classList.remove('feedback');
+  }, 1600);
 });
 
 window.addEventListener('resize', render);
