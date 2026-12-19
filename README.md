@@ -1,11 +1,25 @@
 # ilk-projem
 İlk deneme projem
 
-## Hesap HM-02 · Bilimsel hesap makinesi
+## Hesap HM-03 · Bilimsel hesap makinesi ve döviz çevirici
 
-[**index.html**](./index.html) dosyasını aç, sağ üstteki indirme simgesine tıkla ve indirdiğin dosyayı tarayıcıda aç. Hesap makinesi çevrimdışı çalışır.
+[**index.html**](./index.html) dosyasını aç, sağ üstteki indirme simgesine tıkla ve indirdiğin dosyayı tarayıcıda aç. Temel ve bilimsel işlemler çevrimdışı çalışır. Döviz kurlarını ilk kez almak için internet bağlantısı gerekir.
 
 Bilgisayarda bilimsel tuşlar solda. Telefonda önce sayıyı yaz, sonra **Bilimsel** düğmesine dokunup işlemi seç. Sağ üstteki ay simgesiyle gece moduna geçebilirsin.
+
+### Döviz çevirme
+
+1. [Hesap makinesini aç](https://recepcokluk.github.io/ilk-projem/). Ekrana bir sayı yazıp **Döviz** düğmesine bas. Tutarı açılan pencerede de değiştirebilirsin.
+2. Kaynak ve hedef para birimlerini seç. İlk açılışta ABD dolarından Türk lirasına çeviri yapılır. Ortadaki çift ok, para birimlerinin yerini değiştirir.
+3. Tutarı Türkçe sayı biçimiyle yazabilirsin (örneğin `1.234,56`). Sonuç otomatik hesaplanır. **Sonucu kullan** ile tutarı hesap makinesine aktarabilir ve işlem geçmişinden yeniden seçebilirsin.
+
+USD, TRY, EUR, GBP, CHF, CAD, AUD, JPY, CNY, DKK, NOK, SEK ve PLN desteklenir.
+
+#### Kur bilgisi
+
+- [Frankfurter](https://frankfurter.dev/) üzerinden [Avrupa Merkez Bankası (ECB) referans kurları](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) alınır. Kurlar bilgilendirme amaçlıdır. Bankaların anlık alış ve satış fiyatları farklı olabilir.
+- Çevirici kur tarihini gösterir. **Yenile** ile son yayımlanan tabloyu isteyebilirsin. Bağlantı kesilirse tarayıcıda saklanan son tablo **Kayıtlı kur** ibaresiyle gösterilir.
+- Kur servisine yalnızca genel kur tablosu için istek gider. Tutar ve hesaplama geçmişi cihazında kalır.
 
 ### Denemek için
 
