@@ -2,8 +2,14 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#d3dad4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hesap">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/hesap-192.png">
 <title>Hesap HM-03 · Bilimsel Hesap Makinesi ve Döviz Çevirici</title>
 <style>
   * { box-sizing: border-box; }
@@ -553,6 +559,94 @@
     .fx-screen { padding:12px; }
     .converted { min-height:42px; }
   }
+  /* Kurulum ve tam ekran uygulama görünümü */
+  body {
+    padding-top:max(12px, env(safe-area-inset-top, 0px));
+    padding-bottom:max(24px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+    padding-inline:env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
+  #installApp {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:0 13px;
+    height:38px;
+    font-weight:700;
+    font-size:15px;
+    border-radius:12px;
+    color:#29463e;
+    background:linear-gradient(135deg,#f3f6ed,#e2e8da);
+    box-shadow:inset 0 0 0 1px #233f3325,0 2px 0 #a7b4a4,0 4px 5px #27393122;
+  }
+  #installApp:hover { filter:brightness(1.04); }
+  #installApp:active { transform:translateY(2px); box-shadow:inset 0 1px 2px #152a2420; }
+  #installApp[hidden], #installHelp [hidden] { display:none; }
+  #installHelp {
+    width:min(396px, 100vw - 28px);
+    padding:20px 22px 24px;
+    max-height:calc(100dvh - 36px);
+    font-size:15px;
+    line-height:1.5;
+  }
+  #installHelp h2 { font-size:21px; margin-left:0; }
+  #installHelp .bar { gap:12px; }
+  #installHelp img { width:48px; height:48px; }
+  #installHelp ol { padding:0; margin:20px 0; counter-reset:steps; }
+  #installHelp li {
+    list-style:none;
+    display:grid;
+    grid-template-columns:25px 1fr;
+    gap:10px;
+    margin-top:12px;
+    align-items:baseline;
+    counter-increment:steps;
+  }
+  #installHelp li::before {
+    content:counter(steps);
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    background:#315247;
+    font-weight:600;
+    color:#fff;
+    height:25px;
+    font-size:13px;
+  }
+  #installHelp a { color:inherit; text-decoration-thickness:2px; text-underline-offset:3px; }
+  .offline-note {
+    border-radius:14px;
+    padding:12px 14px;
+    font-size:14px;
+    background:#dce5d7;
+    color:#29473e;
+  }
+  #offlineState { display:block; margin-bottom:3px; }
+  #installNow { width:100%; margin:16px 0 4px; min-height:46px; font-size:16px; }
+  [data-theme="dark"] #installApp {
+    background:linear-gradient(145deg,#4b5c60,#36474c);
+    box-shadow:inset 0 1px 1px #ffffff35,0 2px 0 #1b272a,0 4px 5px #0003;
+    color:#f3f7f5;
+  }
+  [data-theme="dark"] .offline-note { background:#20302d; color:#cce9da; }
+  [data-theme="dark"] #installHelp li::before { background:#a6cec2; color:#142e26; }
+  @media (max-width:659px) {
+    .model span { display:none; }
+    .model { gap:7px; }
+    #installApp, #currency { font-size:13px; height:34px; padding:0 9px; gap:4px; }
+    #installApp svg, #currency svg { width:17px; }
+  }
+  @media (max-width:360px) {
+    #installApp, #currency { padding:0 7px; font-size:12px; }
+    #installApp svg { display:none; }
+    .model { gap:5px; }
+    .brand { gap:4px; }
+    .head h1 { font-size:21px; }
+    #installHelp { padding:16px; font-size:14px; }
+  }
+  @media (display-mode:standalone), (display-mode:fullscreen) {
+    #installApp { display:none; }
+  }
 </style>
 </head>
 <body>
@@ -568,6 +662,10 @@
     <div class="model">
       <span>HM-03</span>
       <div class="solar" aria-hidden="true"></div>
+      <button id="installApp" type="button" aria-label="Hesap uygulamasını yükle" title="Uygulamayı yükle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        Yükle
+      </button>
       <button id="currency" type="button" aria-haspopup="dialog" aria-controls="fx" title="Döviz çevirici">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" aria-hidden="true"><path d="M3 7h17l-4-4m5 14H4l4 4"/></svg>
         Döviz
@@ -676,6 +774,36 @@
     </div>
   </div>
 </main>
+<dialog id="installHelp" aria-labelledby="installTitle">
+  <div class="bar">
+    <img src="./icons/hesap-192.png" width="48" height="48" alt="">
+    <h2 id="installTitle">Hesap’ı yükle</h2>
+    <button type="button" id="closeInstall" class="icon" aria-label="Kapat" autofocus>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg>
+    </button>
+  </div>
+  <p id="localGuide" hidden>Kurulum için <a href="https://recepcokluk.github.io/ilk-projem/">Hesap’ı web üzerinden aç</a>.</p>
+  <ol id="iosGuide" hidden>
+    <li><span>Safari’de <b>Paylaş</b> düğmesine dokun.</span></li>
+    <li><span><b>Ana Ekrana Ekle</b> seçeneğini bul.</span></li>
+    <li><span>Varsa <b>Web Uygulaması Olarak Aç</b> seçeneğini etkinleştir ve <b>Ekle</b>’ye dokun.</span></li>
+  </ol>
+  <ol id="androidGuide" hidden>
+    <li><span>Chrome’da sağ üstteki <b>⋮</b> menüsüne dokun.</span></li>
+    <li><span><b>Yükle ve kısayol oluştur</b> veya <b>Ana ekrana ekle</b> seçeneğini aç.</span></li>
+    <li><span><b>Yükle</b>’ye dokun ve onayla.</span></li>
+  </ol>
+  <ol id="desktopGuide" hidden>
+    <li><span>Bu sayfayı <b>Chrome</b> veya <b>Edge</b> ile aç.</span></li>
+    <li><span>Adres çubuğunun sağındaki <b>Yükle</b> simgesini seç. Chrome’da menüden <b>Yayınla, kaydet ve paylaş → Sayfayı uygulama olarak yükle</b> yolunu da kullanabilirsin.</span></li>
+    <li><span>Kurulumu onayla. Artık <b>Hesap</b> simgesiyle açabilirsin.</span></li>
+  </ol>
+  <div class="offline-note">
+    <strong id="offlineState" role="status">Çevrimdışı kullanım hazırlanıyor…</strong>
+    Güncel döviz kurları için internet gerekir.
+  </div>
+  <button id="installNow" class="key eq" type="button" hidden>Kurulumu başlat</button>
+</dialog>
 <dialog id="log" aria-labelledby="logTitle">
   <div class="bar">
     <h2 id="logTitle">İşlem geçmişi</h2>
@@ -1173,7 +1301,7 @@ const mappings = {
   'r':'sqrt', 'p':'pi', '!':'fact', 's':'sin', 'l':'ln', 't':'tan'
 };
 document.addEventListener('keydown', event => {
-  if (log.open || fx.open || event.altKey || event.metaKey || event.ctrlKey || event.isComposing) return;
+  if (log.open || fx.open || installHelp.open || event.altKey || event.metaKey || event.ctrlKey || event.isComposing) return;
   if (event.key === 'Escape' && keypad.classList.contains('expanded')) {
     showScience(false);
     toggle.focus();
@@ -1350,6 +1478,12 @@ function displayRates() {
 
 async function loadRates() {
   if (refreshFx.disabled) return;
+  if (!navigator.onLine) {
+    cached = !!table;
+    lastFetch = 0;
+    displayRates();
+    return;
+  }
   refreshFx.disabled = true;
   rateNote.textContent = table ? 'Kurlar yenileniyor…' : 'Kurlar yükleniyor…';
   renderFx();
@@ -1386,6 +1520,14 @@ find('#currency').addEventListener('click', () => {
   if (Date.now() - lastFetch > 15 * 60 * 1000) loadRates();
   else displayRates();
 });
+window.addEventListener('offline', () => {
+  cached = !!table;
+  lastFetch = 0;
+  if (fx.open) displayRates();
+});
+window.addEventListener('online', () => {
+  if (fx.open) loadRates();
+});
 find('#closeFx').addEventListener('click', () => fx.close());
 find('#swapCurrency').addEventListener('click', () => {
   [fromField.value, toField.value] = [toField.value, fromField.value];
@@ -1405,6 +1547,73 @@ find('#fxForm').addEventListener('submit', event => {
   showScience(false);
   render();
 });
+// Kurulum yalnızca kullanıcının düğmeye basmasıyla başlar.
+const installButton = find('#installApp');
+const installHelp = find('#installHelp');
+const installNow = find('#installNow');
+const offlineState = find('#offlineState');
+const standalone = window.matchMedia('(display-mode: standalone)');
+const localFile = location.protocol === 'file:';
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installPrompt = null;
+let installed = false;
+
+function updateInstallButton() {
+  installButton.hidden = installed || standalone.matches || navigator.standalone === true;
+  installNow.hidden = !installPrompt;
+  if (installButton.hidden && installHelp.open) installHelp.close();
+}
+
+function showInstallGuide() {
+  const guide = localFile ? '#localGuide' : ios ? '#iosGuide' :
+    /Android/i.test(navigator.userAgent) ? '#androidGuide' : '#desktopGuide';
+  find(guide).hidden = false;
+  if (!installHelp.open) installHelp.showModal();
+}
+
+async function requestInstall() {
+  if (!installPrompt) return showInstallGuide();
+  const promptEvent = installPrompt;
+  installPrompt = null;
+  updateInstallButton();
+  if (installHelp.open) installHelp.close();
+  try {
+    await promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    if (choice.outcome === 'accepted') installed = true;
+    updateInstallButton();
+  } catch {
+    showInstallGuide();
+  }
+}
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+  installed = false;
+  updateInstallButton();
+});
+window.addEventListener('appinstalled', () => {
+  installed = true;
+  installPrompt = null;
+  updateInstallButton();
+});
+standalone.addEventListener('change', updateInstallButton);
+installButton.addEventListener('click', requestInstall);
+installNow.addEventListener('click', requestInstall);
+find('#closeInstall').addEventListener('click', () => installHelp.close());
+updateInstallButton();
+
+if (!localFile && window.isSecureContext && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', { scope:'./', updateViaCache:'none' })
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => { offlineState.textContent = 'Hesap makinesi çevrimdışı kullanıma hazır.'; })
+    .catch(() => { offlineState.textContent = 'Çevrimdışı açılış hazırlanamadı. İnternete bağlıyken yeniden dene.'; });
+} else {
+  offlineState.textContent = localFile ? 'Yerel dosyadan kurulum yapılamaz.' : 'Bu tarayıcıda çevrimdışı açılış kullanılamıyor.';
+}
+
 window.addEventListener('resize', () => {
   render();
   if (fx.open) renderFx();

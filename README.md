@@ -3,7 +3,19 @@
 
 ## Hesap HM-03 · Bilimsel hesap makinesi ve döviz çevirici
 
-[**index.html**](./index.html) dosyasını aç, sağ üstteki indirme simgesine tıkla ve indirdiğin dosyayı tarayıcıda aç. Temel ve bilimsel işlemler çevrimdışı çalışır. Döviz kurlarını ilk kez almak için internet bağlantısı gerekir.
+[Hesap’ı aç](https://recepcokluk.github.io/ilk-projem/)
+
+### Telefona veya bilgisayara yükleme
+
+Uygulamayı ilk kez internete bağlıyken aç. Üstteki **Yükle** düğmesine bas. Tarayıcı kurulum penceresini veya cihazına uygun adımları gösterir.
+
+- **Android** · Chrome’da **⋮ → Yükle ve kısayol oluştur → Yükle** yolunu izle. Bazı cihazlarda bu seçenek **Ana ekrana ekle** olarak görünür.
+- **iPhone veya iPad** · Safari’de **Paylaş → Ana Ekrana Ekle** yolunu izle. Varsa **Web Uygulaması Olarak Aç** seçeneğini etkinleştirip **Ekle**’ye dokun.
+- **Bilgisayar** · Chrome veya Edge’de adres çubuğundaki yükleme simgesini de kullanabilirsin.
+
+İlk yükleme tamamlandığında temel ve bilimsel hesaplar internet olmadan da çalışır. Kayıtlı kurlar varsa çevirici bunları tarihiyle gösterir. Yeni kurları almak için internet gerekir. Tarayıcı verilerini silersen uygulamayı yeniden çevrimiçi açmalısın.
+
+### Kullanım
 
 Bilgisayarda bilimsel tuşlar solda. Telefonda önce sayıyı yaz, sonra **Bilimsel** düğmesine dokunup işlemi seç. Sağ üstteki ay simgesiyle gece moduna geçebilirsin.
 
