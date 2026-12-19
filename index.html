@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#d3dad4">
-<title>Hesap HM-02 · Bilimsel Hesap Makinesi</title>
+<title>Hesap HM-03 · Bilimsel Hesap Makinesi ve Döviz Çevirici</title>
 <style>
   * { box-sizing: border-box; }
   :root {
@@ -414,6 +414,145 @@
     .selector [aria-pressed="true"] { outline: 2px solid Highlight; }
   }
   @media (prefers-reduced-motion:reduce) { .key { transition:none; } }
+  /* Döviz paneli */
+  #currency, #swapCurrency {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    height:38px;
+    border-radius:12px;
+    padding:0 15px;
+    font-weight:700;
+    font-size:15px;
+    color:#fffef7;
+    background:linear-gradient(145deg,#41645b,#2d4740);
+    box-shadow:inset 0 1px 1px #ffffff56, 0 2px 0 #1b332b,0 4px 5px #0002;
+  }
+  #currency:hover, #swapCurrency:hover { filter:brightness(1.1); }
+  #currency:active, #swapCurrency:active { transform:translateY(2px); box-shadow:none; }
+  #fx {
+    --field:#fffef9;
+    --soft:#53625a;
+    --line:#aeb9ae;
+    --focus:#1266b0;
+    width:min(420px, 100vw - 24px);
+    max-width:calc(100vw - 24px);
+    max-height:calc(100dvh - 24px);
+    padding:18px 24px 28px;
+    border-radius:26px;
+    box-shadow:inset 0 1px #ffffff70,0 4px 0 #aaaa9e,0 25px 70px #12221d65;
+  }
+  #fxForm { display:grid; gap:16px; grid-template-columns:minmax(0,1fr); }
+  #fx .bar h2 { margin-left:0; font-size:23px; }
+  .pair {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);
+    align-items:center;
+    gap:13px;
+  }
+  .currency-field, .amount-field {
+    font-weight:600;
+    font-size:14px;
+    display:grid;
+    gap:6px;
+    min-width:0;
+    grid-template-columns:minmax(0,1fr);
+  }
+  .currency-field small, .source small {
+    color:var(--soft);
+    font-size:12px;
+    font-weight:500;
+    line-height:1.4;
+  }
+  .currency-field small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .currency-field select, .amount-box {
+    border:1px solid var(--line);
+    color:var(--ink);
+    border-radius:12px;
+    background:var(--field);
+    box-shadow:inset 0 2px 3px #24352a0e;
+    padding:0 12px;
+    height:49px;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    width:100%;
+  }
+  .currency-field select {
+    appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),
+      linear-gradient(135deg,var(--soft) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;
+    background-size:5px 5px;
+    background-repeat:no-repeat;
+    font:700 18px "Segoe UI",system-ui,sans-serif;
+    cursor:pointer;
+  }
+  .currency-field select:focus-visible, .amount-box:focus-within {
+    outline:2px solid var(--focus);
+    outline-offset:1px;
+  }
+  #swapCurrency { width:40px; height:40px; padding:0; border-radius:50%; }
+  #amount {
+    width:100%;
+    min-width:0;
+    border:0;
+    padding:0;
+    background:transparent;
+    outline:0;
+    color:inherit;
+    font:600 22px "Segoe UI",system-ui,sans-serif;
+    font-variant-numeric:tabular-nums;
+  }
+  #amountCode, #targetCode { font-size:15px; letter-spacing:.03em; }
+  #amountCode { color:var(--soft); }
+  .fx-screen { padding:14px 16px; border-radius:13px; }
+  #unitRate { font-size:14px; font-weight:600; min-height:20px; }
+  .converted { display:flex; align-items:center; justify-content:flex-end; gap:9px; min-height:48px; }
+  #fxResult {
+    min-width:0;
+    font:650 36px/1.3 "Segoe UI",system-ui,sans-serif;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-.04em;
+    white-space:nowrap;
+    align-self:center;
+  }
+  .source { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  .source small { display:block; margin-top:3px; }
+  .source a { color:inherit; text-underline-offset:2px; }
+  #rateStatus { display:block; font-size:14px; font-weight:600; }
+  #refreshFx { flex-shrink:0; }
+  #applyFx { width:100%; height:48px; font-size:17px; border-radius:12px; }
+  #fx button:disabled { opacity:.55; cursor:default; }
+  [data-theme="dark"] #fx {
+    --field:#202b2e;
+    --line:#617477;
+    --soft:#c2d6cf;
+    --focus:#98cbbc;
+    box-shadow:inset 0 1px #ffffff42,0 4px 0 #172124,0 25px 70px #0008;
+  }
+  [data-theme="dark"] #currency, [data-theme="dark"] #swapCurrency {
+    background:linear-gradient(135deg,#a9d4c7,#8cb9ac);
+    color:#112d25;
+    box-shadow:inset 0 1px 1px #ffffff45,0 2px 0 #507166,0 4px 5px #0004;
+  }
+  @media (max-width:659px) {
+    .solar { display:none; }
+    #currency { padding:0 11px; font-size:14px; height:34px; gap:5px; }
+  }
+  @media (max-width:400px), (max-height:600px) {
+    #fx { padding:12px 16px 21px; }
+    #fxForm { gap:12px; }
+    #fx .bar h2 { font-size:20px; }
+    .pair { gap:8px; }
+    .currency-field small, .source small { font-size:11px; }
+    .currency-field select { padding-left:9px; font-size:16px; height:44px; }
+    #rateStatus, #unitRate { font-size:13px; }
+    #fxResult { font-size:31px; }
+    .fx-screen { padding:12px; }
+    .converted { min-height:42px; }
+  }
 </style>
 </head>
 <body>
@@ -427,8 +566,12 @@
       <h1>Hesap</h1>
     </div>
     <div class="model">
-      <span>HM-02</span>
+      <span>HM-03</span>
       <div class="solar" aria-hidden="true"></div>
+      <button id="currency" type="button" aria-haspopup="dialog" aria-controls="fx" title="Döviz çevirici">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" aria-hidden="true"><path d="M3 7h17l-4-4m5 14H4l4 4"/></svg>
+        Döviz
+      </button>
       <button id="theme" class="icon" aria-label="Gece modu" aria-pressed="false" title="Gece modunu aç">
         <svg class="moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 13.2A9 9 0 0 1 10.8 3 9 9 0 1 0 21 13.2Z"/></svg>
         <svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
@@ -544,6 +687,56 @@
     </button>
   </div>
   <div id="entries"></div>
+</dialog>
+<dialog id="fx" aria-labelledby="fxTitle">
+  <form id="fxForm" novalidate>
+    <div class="bar">
+      <h2 id="fxTitle">Döviz çevirici</h2>
+      <button id="closeFx" type="button" class="icon" aria-label="Kapat" title="Kapat (Esc)">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg>
+      </button>
+    </div>
+    <div class="pair">
+      <label class="currency-field">
+        <span>Kaynak</span>
+        <select id="fromCurrency" aria-label="Kaynak para birimi"></select>
+        <small id="fromName"></small>
+      </label>
+      <button type="button" id="swapCurrency" aria-label="Para birimlerini değiştir" title="Para birimlerini değiştir">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M3 7h17l-4-4m5 14H4l4 4"/></svg>
+      </button>
+      <label class="currency-field">
+        <span>Hedef</span>
+        <select id="toCurrency" aria-label="Hedef para birimi"></select>
+        <small id="toName"></small>
+      </label>
+    </div>
+    <label class="amount-field">
+      <span>Tutar</span>
+      <span class="amount-box">
+        <input id="amount" type="text" autocomplete="off" inputmode="decimal" maxlength="28" enterkeyhint="done" placeholder="0,00" aria-describedby="amountCode" autofocus>
+        <strong id="amountCode"></strong>
+      </span>
+    </label>
+    <div class="screen fx-screen">
+      <div id="unitRate"></div>
+      <div class="converted" aria-live="polite" aria-atomic="true">
+        <output id="fxResult" for="amount fromCurrency toCurrency">—</output>
+        <strong id="targetCode"></strong>
+      </div>
+    </div>
+    <div class="source">
+      <div>
+        <span id="rateStatus" role="status">Kurlar yükleniyor…</span>
+        <small><a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener noreferrer">ECB</a> referans kuru · <a href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">Frankfurter</a></small>
+      </div>
+      <button type="button" id="refreshFx" class="utility" aria-label="Kurları yenile" title="Kurları yenile">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v6h-6m-10 10v-6h6M4 10a8 8 0 0 1 14-3l2 3M4 14l2 3a8 8 0 0 0 14-3"/></svg>
+        Yenile
+      </button>
+    </div>
+    <button type="submit" id="applyFx" class="key eq" disabled>Sonucu kullan</button>
+  </form>
 </dialog>
 <script>
 'use strict';
@@ -798,6 +991,56 @@ class Calculator {
   }
 }
 
+// Tek bir tarihin EUR bazlı referans kurlarından çapraz kur hesapla.
+const currencies = {
+  USD: 'ABD doları', TRY: 'Türk lirası', EUR: 'Euro', GBP: 'İngiliz sterlini',
+  CHF: 'İsviçre frangı', CAD: 'Kanada doları', AUD: 'Avustralya doları',
+  JPY: 'Japon yeni', CNY: 'Çin yuanı', DKK: 'Danimarka kronu',
+  NOK: 'Norveç kronu', SEK: 'İsveç kronu', PLN: 'Polonya zlotisi'
+};
+
+function parseAmount(text) {
+  if (typeof text !== 'string') return null;
+  let s = text.trim().replace(/^−/, '-');
+  if (/^[+-]?[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?$/.test(s)) {
+    s = s.replaceAll('.', '').replace(',', '.');
+  } else if (/^[+-]?\d{1,3}(?:,\d{3})+\.\d+$/.test(s)) {
+    s = s.replaceAll(',', '');
+  } else if (/^[+-]?(?:\d+[.,]?\d*|[.,]\d+)$/.test(s)) {
+    s = s.replace(',', '.');
+  } else {
+    return null;
+  }
+  const value = Number(s);
+  return Number.isFinite(value) ? value : null;
+}
+
+function rateTable(rows) {
+  if (!Array.isArray(rows)) return null;
+  const days = new Map();
+  for (const row of rows) {
+    if (!row || row.base !== 'EUR' || !Object.hasOwn(currencies, row.quote) ||
+        row.quote === 'EUR' || !Number.isFinite(row.rate) || row.rate <= 0 ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(row.date)) continue;
+    const stamp = Date.parse(row.date);
+    if (!Number.isFinite(stamp) || new Date(stamp).toISOString().slice(0, 10) !== row.date) continue;
+    if (!days.has(row.date)) days.set(row.date, { EUR: 1 });
+    days.get(row.date)[row.quote] = row.rate;
+  }
+  for (const date of [...days.keys()].sort().reverse()) {
+    const rates = days.get(date);
+    if (rates.TRY && rates.USD) return { date, rates };
+  }
+  return null;
+}
+
+function convertAmount(amount, from, to, rates) {
+  if (!Number.isFinite(amount) || !Number.isFinite(rates?.[from]) ||
+      !Number.isFinite(rates?.[to]) || rates[from] <= 0 || rates[to] <= 0) return null;
+  const result = amount * (rates[to] / rates[from]);
+  return Number.isFinite(result) ? result : null;
+}
+
 // UI — her rakamı yedi parçalı ekrana çiz.
 const calc = new Calculator();
 const find = selector => document.querySelector(selector);
@@ -930,7 +1173,7 @@ const mappings = {
   'r':'sqrt', 'p':'pi', '!':'fact', 's':'sin', 'l':'ln', 't':'tan'
 };
 document.addEventListener('keydown', event => {
-  if (log.open || event.altKey || event.metaKey || event.ctrlKey || event.isComposing) return;
+  if (log.open || fx.open || event.altKey || event.metaKey || event.ctrlKey || event.isComposing) return;
   if (event.key === 'Escape' && keypad.classList.contains('expanded')) {
     showScience(false);
     toggle.focus();
@@ -1019,7 +1262,153 @@ copy.addEventListener('click', async () => {
   }, 1600);
 });
 
-window.addEventListener('resize', render);
+// Yalnızca kur tablosu istenir. Kullanıcının yazdığı tutar tarayıcıda kalır.
+const fx = find('#fx');
+const amountField = find('#amount');
+const fromField = find('#fromCurrency');
+const toField = find('#toCurrency');
+const fxResult = find('#fxResult');
+const rateNote = find('#rateStatus');
+const refreshFx = find('#refreshFx');
+const applyFx = find('#applyFx');
+const cacheKey = 'hesap-ecb-eur-v1';
+const rateURL = 'https://api.frankfurter.dev/v2/rates?providers=ECB';
+const perUnit = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 6 });
+const amountFormat = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 12 });
+const dateFormat = new Intl.DateTimeFormat('tr-TR', {
+  day:'numeric', month:'long', year:'numeric', timeZone:'UTC'
+});
+let table = null;
+let lastFetch = 0;
+let cached = false;
+
+for (const [code, name] of Object.entries(currencies)) {
+  for (const field of [fromField, toField]) {
+    const option = new Option(code, code);
+    option.title = name;
+    option.setAttribute('aria-label', code + ' · ' + name);
+    field.add(option);
+  }
+}
+fromField.value = 'USD';
+toField.value = 'TRY';
+try {
+  table = rateTable(JSON.parse(localStorage.getItem(cacheKey)));
+  cached = !!table;
+} catch {}
+
+function renderFx() {
+  const from = fromField.value, to = toField.value;
+  find('#fromName').textContent = currencies[from];
+  find('#toName').textContent = currencies[to];
+  find('#amountCode').textContent = from;
+  find('#targetCode').textContent = to;
+  const cash = parseAmount(amountField.value);
+  const unit = convertAmount(1, from, to, table?.rates);
+  const result = convertAmount(cash, from, to, table?.rates);
+  let problem = '';
+  if (cash === null) problem = 'Geçerli bir tutar gir';
+  else if (result === null) problem = refreshFx.disabled ? 'Kurlar yükleniyor…' : 'Kur alınamadı. Yeniden dene.';
+  else if (Math.abs(result) >= 1e12) problem = 'Daha küçük bir tutar gir';
+  else if (result !== 0 && Math.abs(result) < 1e-8) problem = 'Tutar çok küçük';
+  const breakdown = find('#unitRate');
+  breakdown.textContent = problem || '1 ' + from + ' ≈ ' + perUnit.format(unit) + ' ' + to;
+  amountField.setAttribute('aria-invalid', String(cash === null));
+  applyFx.disabled = !!problem || refreshFx.disabled;
+  if (problem) {
+    fxResult.textContent = '—';
+    return null;
+  }
+  const precision = result !== 0 && Math.abs(result) < 0.01 ? 8 : 2;
+  fxResult.textContent = result.toLocaleString('tr-TR', {
+    minimumFractionDigits:2, maximumFractionDigits:precision
+  });
+  fxResult.style.fontSize = '';
+  if (fxResult.scrollWidth > fxResult.clientWidth && fxResult.clientWidth) {
+    const size = parseFloat(getComputedStyle(fxResult).fontSize);
+    fxResult.style.fontSize = Math.floor(size * (fxResult.clientWidth - 2) / fxResult.scrollWidth) + 'px';
+  }
+  return {
+    raw: String(parseAmount(fxResult.textContent)),
+    expression: amountFormat.format(cash) + ' ' + from + ' → ' + to + ' · ' +
+      dateFormat.format(new Date(table.date))
+  };
+}
+
+function displayRates() {
+  for (const field of [fromField, toField]) {
+    for (const option of field.options) option.disabled = !!table && !table.rates[option.value];
+  }
+  if (table) {
+    const date = dateFormat.format(new Date(table.date));
+    rateNote.textContent = (cached ? 'Kayıtlı kur · ' : '') + date;
+  } else {
+    rateNote.textContent = 'Bağlantıyı kontrol et';
+  }
+  renderFx();
+}
+
+async function loadRates() {
+  if (refreshFx.disabled) return;
+  refreshFx.disabled = true;
+  rateNote.textContent = table ? 'Kurlar yenileniyor…' : 'Kurlar yükleniyor…';
+  renderFx();
+  const request = new AbortController();
+  const deadline = setTimeout(() => request.abort(), 10000);
+  try {
+    const response = await fetch(rateURL, {
+      signal:request.signal, credentials:'omit', referrerPolicy:'no-referrer', cache:'no-store'
+    });
+    if (!response.ok) throw new Error('Kur servisi yanıt vermedi');
+    const rows = await response.json();
+    const next = rateTable(rows);
+    if (!next || (table && next.date < table.date)) throw new Error('Geçersiz kur tablosu');
+    table = next;
+    lastFetch = Date.now();
+    cached = false;
+    try { localStorage.setItem(cacheKey, JSON.stringify(rows)); } catch {}
+  } catch {
+    cached = !!table;
+    lastFetch = 0;
+  } finally {
+    clearTimeout(deadline);
+    refreshFx.disabled = false;
+    displayRates();
+  }
+}
+
+find('#currency').addEventListener('click', () => {
+  const n = Number(calc.raw);
+  amountField.value = calc.phase === 'error' || (calc.phase === 'typing' && calc.raw === '0') ?
+    '1' : amountFormat.format(n);
+  fx.showModal();
+  amountField.select();
+  if (Date.now() - lastFetch > 15 * 60 * 1000) loadRates();
+  else displayRates();
+});
+find('#closeFx').addEventListener('click', () => fx.close());
+find('#swapCurrency').addEventListener('click', () => {
+  [fromField.value, toField.value] = [toField.value, fromField.value];
+  renderFx();
+});
+refreshFx.addEventListener('click', loadRates);
+fromField.addEventListener('change', renderFx);
+toField.addEventListener('change', renderFx);
+amountField.addEventListener('input', renderFx);
+find('#fxForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const entry = renderFx();
+  if (!entry || applyFx.disabled) return;
+  calc.remember(entry.expression, entry.raw);
+  calc.recall(entry);
+  fx.close();
+  showScience(false);
+  render();
+});
+window.addEventListener('resize', () => {
+  render();
+  if (fx.open) renderFx();
+});
 render();
 </script>
 </body>
